@@ -51,7 +51,7 @@ remote relay server, account, or listening TCP port in the product.
 
 Requires CMake 3.21+, a C++17 compiler, and Qt 6.9+ with Core, Gui, Network, Qml,
 Quick, Quick Controls 2, Widgets, and Test (when testing is enabled). Node 20+ and
-Python 3.10+ are only needed for tests and the optional registration utility.
+Python 3.10+ are needed for tests, Linux packaging, and the optional registration utility.
 The extension has no npm dependencies and requires Chrome 116+.
 
 ```sh
@@ -74,6 +74,16 @@ from the build output directory (often `build/Debug` for Visual Studio generator
 Run in a Qt-configured environment or deploy the Qt DLLs with `windeployqt`.
 `qdm-native-host` must be beside the app executable. On macOS both binaries are
 inside `qdownloadmanager.app/Contents/MacOS`.
+
+For a Debian/Ubuntu test package, run this **on Linux** as your regular user:
+
+```sh
+./scripts/build-deb.sh
+```
+
+It prompts for the Qt 6.9+ kit directory, builds and checks a `.deb` with a private
+Qt runtime, and writes it to `dist/`. See the [Linux packaging guide](docs/linux-packaging.md)
+for prerequisites, noninteractive options, installation, and Chrome setup.
 
 ## Connect Chrome
 
@@ -198,6 +208,7 @@ ctest --test-dir build --output-on-failure
 npm test
 npm run check
 python3 tests/database_test.py
+python3 tests/linux_package_test.py
 python3 tests/integration.py \
   --app build/qdownloadmanager.app/Contents/MacOS/qdownloadmanager \
   --host build/qdownloadmanager.app/Contents/MacOS/qdm-native-host
@@ -216,6 +227,11 @@ multi-chunk byte equality, queue advancement, name collisions, disconnect cleanu
 native downloading, HTTP failures, and graceful quit with a live client and
 unfinished transfer. It does not install anything into Chrome.
 Use the equivalent executable paths on Linux/Windows.
+
+The packaging tests exercise argument handling, failure handling, and dependency
+verification with fixtures and mocked build tools. They do not build a real
+Linux package. The packaging script itself checks the extracted `.deb` and runs
+the integration suite against its binaries by default.
 
 The optional automated DOM/CSS test runs in a temporary headless browser profile:
 
@@ -270,9 +286,10 @@ normal Chrome registration unless the UI is also using that directory.
 
 ## Current limits
 
-- This is a development build, with an unpacked extension. Store publishing,
-  signing/notarization, automatic updates, and production installers are not yet
-  included. Build/install output needs Qt runtime deployment before distribution.
+- This is a development build, with an unpacked extension. A Linux `.deb` build
+  script with private Qt deployment is available for testing; its first real
+  Linux build/install validation is pending. Store publishing, signing/notarization,
+  automatic updates, and other platform installers are not yet included.
 - Browser transfers are capped at 2 GiB. Only HTTP(S) image resources are supported;
   page-owned `blob:` URLs, video-as-GIF players, canvas content, and DRM content
   are outside this version. Images smaller than 100×80 displayed pixels are skipped.

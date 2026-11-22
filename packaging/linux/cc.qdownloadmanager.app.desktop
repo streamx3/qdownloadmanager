@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=QDownloadManager
+Comment=Save browser images to a local folder
+Exec=qdownloadmanager
+Icon=qdownloadmanager
+Terminal=false
+Categories=Network;FileTransfer;
+StartupNotify=true

@@ -1,7 +1,7 @@
 # QDownloadManager progress
 
 Last reviewed **2026-11-22**. Desktop **0.4.1**, extension **0.3.1**, local protocol
-**v1**. Latest implementation commit: [`a56c16a`](https://github.com/streamx3/qdownloadmanager/commit/a56c16a).
+**v1**. Latest app release commit: [`a56c16a`](https://github.com/streamx3/qdownloadmanager/commit/a56c16a).
 The project is a working development build with an unpacked Chrome extension.
 
 ## Current status
@@ -18,12 +18,14 @@ The project is a working development build with an unpacked Chrome extension.
 | Window header | Implemented; native macOS traffic lights and native-title-bar fallback. Windows/Linux need platform testing. |
 | Brand icons | Native macOS catalog and fallback ICNS; portable and Chrome assets regenerated. |
 | Shared SQLite catalog | Design and executable schema draft only; not integrated. |
-| Distribution | Development build only; installers, signing/notarization, store publishing, and updates pending. |
+| Linux packaging | Qt-kit prompt, private runtime deployment, `.deb` generation, extracted-package checks, and integration-test hook implemented. Real Linux build/install pending. |
+| Distribution | Unpacked extension; other platform installers, signing/notarization, store publishing, and updates pending. |
 
 ## Completed milestones
 
 | Date | Commit | Outcome |
 | --- | --- | --- |
+| 2026-11-22 | See this record's Git history | Linux package preparation: interactive/noninteractive Qt selection, CPack DEB, private runtime, menu/icon integration, and build/install guide. |
 | 2026-11-22 | `a56c16a` | App 0.4.1 / extension 0.3.1: native macOS icon rendering, cleaner rounded-square shape, removal of the observed bright edge artifact, matching portable/Chrome assets. |
 | 2026-11-02 | `10c48cc` | App 0.4.0 / extension 0.3.0: QDownloadManager naming, three-line settings glyph, validated 1–20 spinbox and backend limit, Reddit-only defaults. |
 | 2026-11-01 | `4a08886` | Supplied settings gear and full-canvas Chrome icons; gear later superseded by the menu glyph. |
@@ -38,6 +40,13 @@ The project is a working development build with an unpacked Chrome extension.
 
 These are completed checks from the implementation sessions, not a claim that
 every suite was rerun for this documentation update.
+
+**Linux packaging preparation, 2026-11-22:** Nine script/dependency-verifier tests
+passed using fixture files and mocked build tools. Bash syntax and ShellCheck
+passed. The existing macOS CMake build passed with the install changes. No Linux
+Qt build or `.deb` installation was run on this Mac; those remain the next checks.
+The packaging script runs dependency checks and the real packaged app/bridge
+integration suite on Linux unless the integration run is explicitly skipped.
 
 **Icon update, 2026-11-22:** CMake build and isolated app launch passed. All
 portable sizes were checked for white alpha-edge pixels; Chrome artwork reached
@@ -64,6 +73,9 @@ They do not validate a deployed multi-app catalog. See the
 
 ## Open work
 
+The user deferred live Reddit checks and the unreproduced overlay report while
+preparing Linux testing; both remain recorded below.
+
 1. **Missing image overlay — reported 2026-11-11, unresolved.** The native
    connection is shown as healthy, but the image button is absent. No affected
    page URL/version or reproduction has been supplied yet. Capture the URL,
@@ -78,10 +90,13 @@ They do not validate a deployed multi-app catalog. See the
    location model, alias meanings, normalization, and shared writer contract.
    Implement migration/indexing/read-only queries before downloader integration;
    add a durable operation journal before destructive deduplication or editing.
-4. **Validate Windows and Linux.** Build/deploy Qt and the native host, then test
-   registration, window controls, resizing, tray behavior, and filesystem rules.
-5. **Prepare distribution.** Runtime deployment, packaging, signing/notarization,
-   extension-store identity, and update delivery remain future work.
+4. **Validate Windows and Linux.** On Linux, run the new
+   [package script](linux-packaging.md), install its `.deb` on a matching clean
+   machine, then test registration, X11/Wayland window controls, resizing, tray
+   behavior, and filesystem rules. Windows build/deployment validation remains open.
+5. **Prepare distribution.** Linux test packaging is implemented; release packaging
+   validation, other platform installers, signing/notarization, extension-store
+   identity, and update delivery remain future work.
 
 No SQLite integration, deduplicator, or library manager work has started in this
 repository. Those applications remain intended consumers of the proposed format.
@@ -90,6 +105,8 @@ repository. Those applications remain intended consumers of the proposed format.
 
 - Pull the repository and build with Qt 6.9+; generated icon assets are already
   tracked, so Xcode's icon tools and Sharp are only needed to regenerate artwork.
+- For Linux test handoff, use `./scripts/build-deb.sh` on Debian/Ubuntu and follow
+  the [Linux packaging guide](linux-packaging.md). The Qt SDK path is selected there.
 - Fully quit/reopen the rebuilt app. Reload the extension and refresh web pages.
 - Register the bridge on a new machine, or again when its executable path moves.
 - Preserve the stable extension key and native-host identity when using the

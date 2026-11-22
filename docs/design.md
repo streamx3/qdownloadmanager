@@ -129,5 +129,8 @@ See [asset sources and build steps](../assets/icons/README.md).
 The SQLite proposal separates logical images, byte versions, and file locations
 so a future downloader, deduplicator, and library manager can share metadata.
 Names, hashes, notes, tags, and aliases are specified there, but no catalog UI or
-runtime database integration ships today. Distribution installers, signing,
-automatic updates, video saving, and platform validation are also pending.
+runtime database integration ships today. The [Linux packaging pipeline](linux-packaging.md)
+builds a Debian package with a private Qt runtime and an adjacent native bridge
+and extension. It checks extracted binaries before publishing the local artifact;
+per-user Chrome registration stays in the app. Real Linux build/install validation,
+other platform installers, signing, automatic updates, and video saving remain pending.
