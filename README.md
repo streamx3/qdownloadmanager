@@ -135,6 +135,12 @@ value; changes commit on Enter or when leaving the field.
 Extension 0.2.7 removes the desktop artwork's transparent outer padding
 from Chrome's icons, so the squircle fills each icon canvas edge to edge.
 
+App 0.4.1 uses a native macOS icon catalog with a system-rendered rounded-square
+outline and an opaque background, plus a fallback ICNS for older macOS versions.
+This replaces the overly curved silhouette and the uneven bright edge introduced
+by macOS when adapting the old transparent artwork. Extension 0.3.1 uses the
+updated rounded-square silhouette and continues to fill its icon canvas.
+
 ### Updating an already loaded extension
 
 After editing/updating the extension folder, click **Reload** on QDownloadManager

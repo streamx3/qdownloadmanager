@@ -50,7 +50,11 @@ int main(int argc, char *argv[])
     QIcon icon;
     for (const auto size : {16, 32, 48, 64, 128, 256, 512, 1024})
         icon.addFile(QString(":/icons/qdownloadmanager-%1.png").arg(size), QSize(size, size));
+#ifndef Q_OS_MACOS
     app.setWindowIcon(icon);
+#endif
+    // macOS uses the bundle's native icon, including the system mask and
+    // appearance. A runtime PNG override discards those native renditions.
 
     WindowChrome windowChrome;
     QQmlApplicationEngine engine;

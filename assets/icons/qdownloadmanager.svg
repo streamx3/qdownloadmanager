@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <title>QDownloadManager</title>
-  <path d="M512 64 C909 64 960 115 960 512 C960 909 909 960 512 960 C115 960 64 909 64 512 C64 115 115 64 512 64Z"
-        fill="#0c1619" stroke="#24383d" stroke-width="8"/>
+  <path id="background" d="M320 64H704 C880 64 960 144 960 320V704 C960 880 880 960 704 960H320 C144 960 64 880 64 704V320 C64 144 144 64 320 64Z"
+        fill="#0c1619"/>
   <path d="M512 290V590 M392 470L512 590L632 470 M322 718H702"
         fill="none" stroke="#3fc9c4" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
