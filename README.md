@@ -1,10 +1,17 @@
 # QDownloadManager
 
-A Qt 6 desktop app, a small Chrome Native Messaging bridge, and a Manifest V3
-extension for saving images in one click. The QML interface follows the Nocturne
-HTML design in `Design/mockup/`: compact dark surfaces, outlined purple actions,
-connection status, a download queue, recent files, and settings. Themes and the
+A Qt 6 desktop app, a Chrome Native Messaging bridge, and a Manifest V3
+extension for saving images to this computer. The compact QML interface provides
+connection status, downloads, recent files, and settings. Themes and the
 integrated window header follow [Dr Stein](https://github.com/streamx3/dr_stein).
+
+**Current versions:** desktop **0.4.1**, extension **0.3.1**, local protocol **v1**.
+Reddit is the only built-in website; custom domains remain configurable.
+
+- [Current design](docs/design.md): UI behavior, themes, icon assets, and architecture.
+- [Progress and open work](docs/progress.md): completed milestones, validation, and unresolved reports.
+- [Local protocol](docs/protocol.md): framing, transfers, filename checks, and appearance messages.
+- [Proposed shared catalog](docs/database/README.md): SQLite design; not integrated yet.
 
 ```text
 Image button → extension service worker → Chrome native host → local IPC → Qt app
@@ -15,9 +22,8 @@ remote relay server, account, or listening TCP port in the product.
 
 ## What works
 
-- Image buttons on `reddit.com` (including old
-  Reddit), and their subdomains. Linked
-  originals are preferred to thumbnails. Lazy-loaded and dynamically inserted
+- Image buttons on `reddit.com` and its subdomains, including old Reddit.
+  Linked originals are preferred to thumbnails. Lazy-loaded and dynamically inserted
   images are discovered; small avatars and icons are skipped.
 - Chrome fetches the original image with the source page's referrer and streams
   bounded chunks to the app, preserving file formats and animated GIFs. An optional URL mode lets the desktop
@@ -26,7 +32,7 @@ remote relay server, account, or listening TCP port in the product.
   persistent recent history, folder selection, and reveal in Finder/Explorer.
 - Filename checks with **Skip** (default) or **Overwrite** settings. Overwrite
   replaces the old file only after a successful transfer; skip avoids fetching it.
-- Hover-only image buttons, persistent checkmarks for existing filenames, and a
+- Hover-only image buttons with a checkmark for existing filenames and a
   spinner while saving. Keyboard focus also reveals the button. Visible images
   refresh their status from the app every three seconds.
 - Safe filenames, temporary files, disconnect cleanup, and
@@ -84,142 +90,60 @@ inside `qdownloadmanager.app/Contents/MacOS`.
 In the extension's settings, add website domains and additional image-CDN domains.
 Chrome requests host access for additions. Removing a website removes its buttons
 and blocks new requests; Chrome's previously granted permission remains until you
-revoke it in the browser. The default network grants cover Reddit, and its
+revoke it in the browser. The default network grants cover Reddit and its
 `i.redd.it`, `preview.redd.it`, and `external-preview.redd.it` image hosts.
 
-### Appearance and window controls
+### Downloads and appearance
+
+The three-line menu opens settings. **Downloads at once** is an editable spinbox
+from **1 to 20**; changes commit on Enter or when the field loses focus. Invalid
+or unfinished input restores the last valid value. The desktop queue enforces
+the same range for browser transfers and native URL downloads.
+
+Choose **Skip** (default) or **Overwrite** for an existing filename. Checks cover
+the selected folder only. A checkmark means a matching filename exists; it does
+not mean the bytes or hashes match. Clearing history leaves the saved files alone.
 
 Settings → Appearance offers **Teal**, **Blurple**, **Blue**, and **Grey**, plus
-**Dark**, **Light**, and **System**. The header's sun/moon button switches between
-light and dark. Preferences persist independently from Dr Stein. Existing users
-keep the familiar blurple/dark default; all four palette values come from Dr Stein.
+**Dark**, **Light**, and **System**. The sun/moon button switches light and dark.
+The default is blurple/dark. Qt exports its actual rendered colors and resolved
+scheme to the popup, extension settings, and image overlays. Open extension pages
+and visible-image status checks refresh the theme about every three seconds.
+Offline extension surfaces keep the last valid theme. There is no extension-side
+theme selector.
 
-The integrated title bar is enabled by default. On macOS it retains native
-traffic lights, window resizing, zoom/fullscreen, and the system frame, while
-hiding the separate title and blending the header into the app. Windows uses an
-expanded client area with app-drawn caption buttons. Linux uses a frameless
-window with resize edges. Drag the header to move the window; non-macOS headers
-also support double-click maximize/restore. Close still honors **Keep running
-when closed**; Quit exits the app normally.
+The integrated title bar is enabled by default. macOS retains native traffic
+lights and its system window frame. Windows uses app-drawn caption buttons;
+Linux uses a frameless window with resize edges. The header stays visible while
+content scrolls. Turn off **Integrated title bar** and restart to restore the
+system title bar, or use `--native-title-bar` for one launch. Close honors
+**Keep running when closed**; Quit exits. Windows/Linux window behavior still
+needs platform validation, and Windows Snap Layouts on hover are not implemented.
 
-Turn off **Integrated title bar** in Appearance and restart to restore the system
-title bar. For a single launch, pass `--native-title-bar`. Qt 6.9+ is now required
-for expanded-client-area and safe-area support. macOS has been exercised locally;
-Windows and Linux native window-manager behavior still needs platform testing.
-Windows Snap Layouts on hovering our maximize button are not implemented.
+The brand icon is a teal download arrow on a dark rounded square. macOS uses a
+native icon catalog and system rendering, with a fallback ICNS for older releases;
+it does not override the Dock icon with a PNG. Chrome artwork fills the icon canvas.
+See [icon sources and regeneration](assets/icons/README.md) and
+[Dr Stein attribution](third_party/dr_stein/README.md).
 
-The MIT-licensed theme and window code provenance is recorded in
-[third_party/dr_stein](third_party/dr_stein/README.md). Dr Stein itself is unchanged
-and is not a build dependency. The extension's popup and settings page follow the
-desktop app's displayed colors and resolved light/dark mode. Open extension pages
-check for changes every three seconds and keep the exact last received theme when
-the app is closed. Qt decides the scheme in System mode; Chrome does not override
-it with its own preference. This requires app 0.3.2+ and extension 0.2.4+. Before
-the first theme sync, the extension uses blurple/dark. There is no separate
-extension theme selector. From extension 0.2.6, image-overlay buttons and their
-notifications also use those exact colors, including hover, progress, saved, and
-error states. They stay transparent until the image is hovered or the button has
-keyboard focus. Website image-status checks refresh the shared theme even with
-the popup and settings closed; offline overlays retain the last received theme.
+### Reddit coverage
 
-App 0.3.3 includes a teal download arrow on a dark squircle as a proper macOS
-bundle icon, as well as the runtime Qt icon. This makes it available in Finder,
-the Dock, and the app switcher. Extension 0.2.5 uses the same artwork for its
-toolbar, extension manager, and page headers. Source and regeneration details
-are in [assets/icons](assets/icons/README.md). The header's +, moon, and settings
-glyphs are centered within their buttons, and the moon uses a corrected crescent.
+Supported layouts include post images, displayed gallery slides, the
+`/media?url=…` viewer, and expanded old-Reddit images. Known preview URLs resolve
+to their original `i.redd.it` media-ID filename. External-preview URLs retain
+signed query strings and may still be previews. Open shadow roots, including
+roots attached later, are scanned. Galleries save one displayed image at a time.
+Video players, closed shadow roots, and bulk gallery downloads are not supported.
+Automated fixtures cover these supported layouts; live logged-in Reddit behavior
+still needs confirmation. See the [open overlay report](docs/progress.md#open-work).
 
-App 0.4.0 uses a three-line settings menu glyph and an editable, themed
-spinbox for 1–20 simultaneous downloads. Invalid input restores the last valid
-value; changes commit on Enter or when leaving the field.
-Extension 0.2.7 removes the desktop artwork's transparent outer padding
-from Chrome's icons, so the squircle fills each icon canvas edge to edge.
+### Transfer mode and bridge registration
 
-App 0.4.1 uses a native macOS icon catalog with a system-rendered rounded-square
-outline and an opaque background, plus a fallback ICNS for older macOS versions.
-This replaces the overly curved silhouette and the uneven bright edge introduced
-by macOS when adapting the old transparent artwork. Extension 0.3.1 uses the
-updated rounded-square silhouette and continues to fill its icon canvas.
-
-### Updating an already loaded extension
-
-After editing/updating the extension folder, click **Reload** on QDownloadManager
-at `chrome://extensions`, then refresh the website page. The desktop app does
-not need rebuilding for extension-only changes.
-
-App 0.4.0 and extension 0.3.0 use the name **QDownloadManager** throughout.
-Fully quit and reopen the desktop app, reload the extension, and refresh open
-website tabs. The extension ID and native-host identity are unchanged, so no
-reinstallation or new permissions are needed. Existing installations keep using
-their original internal data directory (`DownloadHelper`) to preserve settings,
-history, and the bridge connection; new installations use `QDownloadManager`.
-Previously selected download folders are kept as-is.
-
-Extension 0.3.0 keeps Reddit as its only built-in website. On the first upgrade,
-saved website and image-host lists reset to Reddit defaults (an explicitly empty
-website list stays disabled). You can then add custom sites again in settings.
-
-Extension 0.2.4 with app 0.3.2 uses the actual color values exported by the Qt UI.
-This prevents a scheme mismatch when Qt and Chrome resolve System differently,
-and avoids recalculating the app's theme in the browser. Restart the rebuilt app
-and reload the extension to enable this. The settings page indicates when an
-older running app needs a restart before its theme can be received.
-
-Extension 0.2.3 fixes saving newly added domains: host access requests now use
-separate HTTP and HTTPS patterns matching the optional manifest declarations.
-It also themes the popup and settings page using the app's appearance preferences.
-Restart the rebuilt desktop app and reload the extension, then reopen its settings
-page to receive the theme. Existing site choices and transfer settings are retained.
-
-Extension 0.2.2 fixes stale image-button overlays left in already-open pages by
-extension reloads. It removes older overlays before installing the current one,
-clears hover when the pointer leaves the page or Chrome loses focus, and limits
-mouse visibility to the image under the cursor. Keyboard focus still reveals its
-button for accessibility. Reload the extension and refresh an affected page once
-when upgrading from older versions.
-
-Version 0.2.1 adds Reddit. Reload the extension and refresh any open Reddit tabs;
-no desktop-app rebuild is required. Chrome may ask to approve access to the new
-Reddit domains. The one-time settings migration adds Reddit while keeping custom
-websites, image hosts, and transfer mode. If you later remove Reddit, subsequent
-reloads respect that choice.
-
-Reddit support covers ordinary post images, each displayed gallery slide, the
-`/media?url=…` viewer, and expanded old-Reddit images. Known Reddit preview URLs
-resolve to their original `i.redd.it` media-ID filename, so the same image has one
-filename across feed, gallery, and viewer. External-preview URLs retain their
-signed query string and may be previews rather than originals. Open shadow roots
-and roots attached after page load are scanned; small thumbnails/avatars remain
-excluded. A gallery is saved one image at a time as you browse its slides.
-
-Reddit video players, closed shadow roots, bulk gallery saving, and external
-sites such as Imgur are not added in this release. Add an external image host in
-settings when needed. Requests ask Reddit's CDN for image bytes and reject HTML
-responses and redirects. No Reddit API key, account export, or Qt change is needed.
-
-Version 0.2.0 fixes the quit crash with connected browsers, adds filename-policy
-settings, and checks existing files through two-way Native Messaging. Rebuild and
-restart the desktop app, reload the extension, and refresh your website tabs.
-The checkmark means a matching filename exists in the selected save folder; it
-does not claim byte equality. Subfolder scans and hashing are future catalog work.
-
-Version 0.1.2 fixes the `WorkerGlobalScope: Illegal invocation` error introduced
-in 0.1.1 by binding the native `fetch` function to its worker global. The transfer
-regression test now reproduces Chrome's function-receiver check.
-
-Version 0.1.1 fixes missing source-page referrers in browser transfers.
-Each image fetch gets a temporary, exact-URL header rule
-restricted to this extension's own background GET request. The rule is removed
-when response headers arrive. The fetch bypasses the cache so an older response
-obtained without the referrer cannot be reused. This uses the
-`declarativeNetRequestWithHostAccess` permission on already permitted image hosts.
-
-Keep **Chrome transfers the image file** selected in the extension settings.
-Browser mode sends the image **body** through Native Messaging; it still makes a
-new HTTP request rather than extracting the page's already-loaded response.
-**Desktop app downloads the URL** deliberately sends only the URL and does not
-carry the browser session or page referrer. It can therefore receive a watermarked
-variant. The extension continues to prefer a linked full-size image when present.
+Keep **Chrome transfers the image file** selected to send the image **body**
+through Native Messaging. Chrome makes a new request with browser-managed
+credentials and a source-page referrer; it does not extract the page's cached
+response. **Desktop app downloads the URL** sends only the URL, without the
+browser's session or referrer, so it may receive a different image variant.
 
 The equivalent command-line registration on macOS is:
 
@@ -228,14 +152,44 @@ python3 scripts/register_host.py \
   --host "$PWD/build/qdownloadmanager.app/Contents/MacOS/qdm-native-host"
 ```
 
-On Linux/Windows, pass the corresponding native-host executable path. To inspect
-the generated manifest without changing Chrome registration, add
-`--manifest-dir build/native-manifest`. Remove registration with
+On Linux/Windows, pass the corresponding native-host executable path. Add
+`--manifest-dir build/native-manifest` to inspect a generated manifest without
+changing Chrome registration. Remove registration with
 `python3 scripts/register_host.py --uninstall`.
 
-The bridge identifies as `cc.qdownloadmanager.bridge`. If you remove/change the
-extension's manifest key or publish under another ID, update `extension/identity.json`,
-rebuild, and register again. The manifest contains a **public** key only.
+The bridge identifies as `cc.qdownloadmanager.bridge`. Changing the extension's
+manifest key or publishing under another ID requires updating
+`extension/identity.json`, rebuilding, and registering again. The checked-in
+manifest contains a public key only.
+
+### Updating an existing installation
+
+1. Pull the repository changes and rebuild the desktop app.
+2. Fully quit and reopen QDownloadManager; closing the window may leave it in the tray.
+3. Reload QDownloadManager at `chrome://extensions`, then refresh website tabs.
+4. Register the bridge again only if the app or bridge executable moved.
+
+The extension ID and native-host identity survived the rename, so reinstalling
+is unnecessary. Existing installations retain their original internal
+`DownloadHelper` data directory, settings, history, and chosen save folder;
+new installations use `QDownloadManager`.
+
+On the first upgrade to extension 0.3.0 or later, saved site and image-host lists
+reset to Reddit defaults. An explicitly empty website list stays disabled.
+Subsequent custom edits are retained. Re-add custom domains in settings if needed.
+App 0.4.1 / extension 0.3.1 update the icon artwork; the local protocol stays v1.
+
+### Connected, but no image button
+
+“App connected” confirms the native connection, not page injection or image eligibility.
+Check the popup's **Enabled** list, reload the website, and hover a fully loaded
+image. Both its natural and displayed dimensions must be at least 100×80 pixels;
+the image must be visible and its host allowed. Keyboard focus also reveals the
+button. A page element covering an image or a closed shadow root may prevent detection.
+Direct image-host pages need their domain in **Enabled websites**, not just
+**Additional image hosts**. If the issue persists, record the page URL, extension
+version, enabled domains, and whether it happens on all images or one layout.
+The reported missing-overlay issue remains unresolved; see [progress](docs/progress.md).
 
 ## Validation
 
@@ -251,7 +205,8 @@ python3 tests/integration.py \
 
 The Qt UI tests load the actual QML, click the theme/settings controls, render
 all eight palette/scheme combinations, check system-following behavior and native
-title-bar fallback, and verify close-to-tray behavior. On macOS, run
+title-bar fallback, centered header glyphs, spinbox validation/keyboard entry, and
+close-to-tray behavior. Backend tests cover the 20-transfer queue limit. On macOS, run
 `QT_QUICK_BACKEND=software build/qdm-ui-tests` to additionally check native
 traffic-light metrics; CTest runs its portable offscreen version.
 
@@ -338,9 +293,3 @@ See [docs/protocol.md](docs/protocol.md) for framing, commands, and lifecycle ru
 
 The proposed shared catalog is in [docs/database/README.md](docs/database/README.md),
 with an executable draft schema and tests. It is not integrated into the app.
-
-Reddit validation (0.2.1): automated URL/permissions/migration tests, service-worker
-byte-transfer tests, and real Chromium DOM fixtures. A public `i.redd.it` original
-returned HTTP 200 with PNG bytes. Reddit presented a human-verification challenge
-to the separate signed-out browser probe, so live logged-in Reddit layout testing
-remains to be confirmed in the user's session.

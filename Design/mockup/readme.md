@@ -1,4 +1,10 @@
-# Nocturne design system
+# Nocturne design system — original prototype
+
+This folder preserves the initial HTML design reference. For the implemented
+QDownloadManager design, use [the current design contract](../../docs/design.md).
+The prototype’s relay-server connection, simulated OS permissions, gear button,
+three-choice concurrency control, and version label are historical examples,
+not the current app specification. The runtime uses Qt/QML and Dr Stein palettes.
 
 Nocturne is a quiet, compact dark interface: a near-neutral blue-grey ground, Inter at medium weight, soft 8px radii and an accent used as a line and a glow rather than a flood. Rules fade to transparent at their ends — over 48px a side — rather than stopping cleanly; short accent marks stay solid. Contrast comes from the tonal ramps, not from saturation, and photographs blend into the page with their dark values falling away.
 

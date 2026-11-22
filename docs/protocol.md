@@ -1,5 +1,8 @@
 # Local protocol, version 1
 
+Current consumers: desktop 0.4.1 and extension 0.3.1. The icon update does not
+change the wire format. See [design](design.md) and [progress](progress.md).
+
 Chrome launches `qdm-native-host`; the desktop UI is started separately by the user.
 The host uses stdin/stdout for Chrome and a persistent `QLocalSocket` for the UI.
 Both transports use a native-endian unsigned 32-bit length followed by UTF-8 JSON.
@@ -75,7 +78,7 @@ may have both true), and clears stale marks when the app cannot be reached.
 There are no unsolicited bridge events; bidirectional request/reply polling also
 notices external file changes and selected-folder changes.
 
-The desktop app applies one shared concurrency limit to URL downloads and browser
+The desktop app applies one shared concurrency limit (1–20, default 2) to URL downloads and browser
 transfers. A browser job is queued before its HTTP fetch begins. States are
 `queued`, `receiving`/`downloading`, `paused`, `completed`, `skipped`, `failed`, `cancelled`.
 Pausing a browser transfer preserves its partial file. Pausing a native HTTP

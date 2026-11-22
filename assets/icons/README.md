@@ -31,3 +31,17 @@ node scripts/generate-icons.mjs
 Alternatively set `QDM_SHARP_MODULE` to an existing Sharp entry module. The script
 uses Apple's `actool` to compile the native catalog and fallback ICNS.
 Ordinary CMake builds use the checked-in assets and do not need these tools.
+
+## Verifying an icon update
+
+Rebuild and fully quit/reopen the desktop app. Verify the actual bundle in Finder
+and Spotlight as well as the source PNG: macOS can render a legacy icon differently
+from its input pixels. The 0.4.1 fix was checked through native system icon lookup.
+If the old icon remains, confirm the result points to the rebuilt app rather than
+another installed copy. A targeted bundle-change notification was sufficient to
+refresh the local cached entry; no global cache reset was needed.
+
+When changing the brand background, keep the portable SVG fill and the native
+`QDownloadManager.icon/icon.json` fill in sync. The arrow layer is regenerated
+from the SVG automatically. See [current design](../../docs/design.md) and
+[validation history](../../docs/progress.md#validation-record).

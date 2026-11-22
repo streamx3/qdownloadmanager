@@ -1,5 +1,8 @@
 # Shared image catalog — proposal 1
 
+Status reviewed 2026-11-22: design and executable draft only; no catalog is
+created or queried by desktop 0.4.1. See [project progress](../progress.md).
+
 Status: **design for review; not connected to the downloader**. The runnable
 [schema](schema.sql) and [contract tests](../../tests/database_test.py) describe a
 catalog shared by QDownloadManager, a future deduplicator, and a library manager.
