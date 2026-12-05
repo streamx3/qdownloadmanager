@@ -89,7 +89,8 @@ cmake -S "$repo" -B "$build_dir" -G Ninja \
     -DQDM_QT_LICENSE_DIR="$qt_license_dir"
 cmake --build "$build_dir" --parallel "$jobs"
 mkdir -p "$build_dir/package"
-cpack --config "$build_dir/CPackConfig.cmake" -G DEB -B "$build_dir/package"
+# CPack failures (e.g. dpkg-shlibdeps errors) are long enough to scroll off; keep them.
+cpack --config "$build_dir/CPackConfig.cmake" -G DEB -B "$build_dir/package" 2>&1 | tee "$build_dir/cpack.log"
 shopt -s nullglob
 packages=("$build_dir/package/"*.deb)
 [[ ${#packages[@]} -eq 1 ]] || fail 'Expected exactly one .deb from CPack.'

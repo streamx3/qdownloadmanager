@@ -139,6 +139,9 @@ previous unreproduced missing-overlay report remain deferred separately.
 - **Configure or deployment reports a missing library:** install the matching
   development/runtime package on the build machine and rerun. Missing system
   libraries prevent dependency scanning and are not silently bundled away.
+- **CPack fails (for example `dpkg-shlibdeps: error: cannot find library`):**
+  the full CPack output, including the lines that scroll off the terminal, is in
+  `cpack.log` inside the retained build directory.
 - **Qt platform plugin fails:** run `QT_DEBUG_PLUGINS=1 qdownloadmanager` from a
   terminal. Use a Qt kit containing the required plugin and install its reported
   dependencies. `QT_QPA_PLATFORM=xcb qdownloadmanager` can test XWayland when
@@ -150,8 +153,9 @@ previous unreproduced missing-overlay report remain deferred separately.
   is not guaranteed to run on an older one.
 - **Output already exists:** use a new `--revision` or output directory.
 
-As of 2026-11-22, script argument/failure tests, dependency-verifier fixtures,
-shell checks, and the existing macOS build pass. A real Linux package build,
-clean-machine installation, and desktop/Chrome session test are still pending.
+As of 2026-12-05, a real package build passes on Linux Mint 22.3 with Qt 6.12.0,
+including the extracted-package dependency check and the packaged integration
+suite. Clean-machine installation and a desktop/Chrome session test are still
+pending.
 The script runs packaged-binary checks on Linux; it does not sign packages or
 publish an apt repository.

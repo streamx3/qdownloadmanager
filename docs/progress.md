@@ -18,7 +18,7 @@ The project is a working development build with an unpacked Chrome extension.
 | Window header | Implemented; native macOS traffic lights and native-title-bar fallback. Windows/Linux need platform testing. |
 | Brand icons | Native macOS catalog and fallback ICNS; portable and Chrome assets regenerated. |
 | Shared SQLite catalog | Design and executable schema draft only; not integrated. |
-| Linux packaging | Qt-kit prompt, private runtime deployment, `.deb` generation, extracted-package checks, and integration-test hook implemented. Real Linux build/install pending. |
+| Linux packaging | Qt-kit prompt, private runtime deployment, `.deb` generation, extracted-package checks, and integration-test hook implemented. Real build passes on Linux Mint 22.3 / Qt 6.12.0; clean-machine install pending. |
 | Distribution | Unpacked extension; other platform installers, signing/notarization, store publishing, and updates pending. |
 
 ## Completed milestones
@@ -40,6 +40,14 @@ The project is a working development build with an unpacked Chrome extension.
 
 These are completed checks from the implementation sessions, not a claim that
 every suite was rerun for this documentation update.
+
+**Linux package build, 2026-12-05:** `scripts/build-deb.sh` with Qt 6.12.0 on
+Linux Mint 22.3 produced `qdownloadmanager_0.4.1-1_amd64.deb`; the dependency
+check (130 ELF files, all Qt inside the package) and the packaged integration
+suite passed. Two Qt 6.12 deployment changes needed fixes: policy QTP0008 had
+emptied the QML plugin list, so their Qt libraries were not bundled and
+`dpkg-shlibdeps` failed, and only the `xcb` platform plugin was deployed by
+default. The package was not installed on a clean machine.
 
 **Linux packaging preparation, 2026-11-22:** Nine script/dependency-verifier tests
 passed using fixture files and mocked build tools. Bash syntax and ShellCheck

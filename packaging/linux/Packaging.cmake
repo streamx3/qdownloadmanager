@@ -9,6 +9,17 @@ set_target_properties(qdownloadmanager qdm-native-host PROPERTIES
     INSTALL_RPATH "$ORIGIN/../lib"
     INSTALL_RPATH_USE_LINK_PATH FALSE)
 
+# Qt 6.12+ (QTP0008): without NEW, CONTENT is re-evaluated at configure time, so
+# \${qml_plugins} becomes empty and the QML plugins' Qt libraries are never bundled.
+if(QT_KNOWN_POLICY_QTP0008)
+    qt_policy(SET QTP0008 NEW)
+endif()
+# Newer Qt deploys only the kit's default QPA platform (xcb). Ask for native Wayland
+# and the offscreen plugin used by the smoke test; plugins absent from the kit are skipped.
+set(qdm_deploy_platforms "")
+if(Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
+    set(qdm_deploy_platforms "INCLUDE_PLUGINS qxcb qwayland qoffscreen")
+endif()
 qt_generate_deploy_script(TARGET qdownloadmanager OUTPUT_SCRIPT qdm_deploy_script
     CONTENT "
 set(QT_DEPLOY_BIN_DIR lib/qdownloadmanager/bin)
@@ -21,6 +32,7 @@ qt_deploy_runtime_dependencies(
     EXECUTABLE \"$<TARGET_FILE:qdownloadmanager>\"
     ADDITIONAL_EXECUTABLES \"$<TARGET_FILE:qdm-native-host>\"
     ADDITIONAL_MODULES \${qml_plugins}
+    ${qdm_deploy_platforms}
     GENERATE_QT_CONF
     POST_INCLUDE_REGEXES \".*/libQt6[^/]*[.]so.*\"
     POST_EXCLUDE_REGEXES \"^/(usr/)?lib(64)?/\"
